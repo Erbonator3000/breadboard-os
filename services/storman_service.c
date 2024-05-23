@@ -29,8 +29,6 @@
 static void prvStorageManagerTask(void *pvParameters);
 TaskHandle_t xStorManTask;
 
-extern void shell_mnt_mount(void); // declared in this file so /mnt can be mounted on-the-fly
-
 struct storman_item_t smi_glob; // write any resulting lfs data into global struct so it can be used by other tasks
 SemaphoreHandle_t smi_glob_sem; // binary semaphore used to provide a data ready signal to other tasks
 int err = 0; // used throughout the task to indicate that an error has occured
@@ -98,7 +96,6 @@ static void prvStorageManagerTask(void *pvParameters)
     cli_uart_puts("Initializing NVM...");
     // mount the flash0 filesystem
     if(lfs_mount(&lfs_flash0, &fs_config_flash0) == 0) {
-        shell_mnt_mount(); // create '/mnt' node in the shell
         cli_uart_puts("flash0 mounted in /mnt\r\n");
     } else {
         // if non-zero, format and try again

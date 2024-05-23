@@ -52,7 +52,7 @@ size_t mcuinfo_get_data_callback(struct ush_object *self, struct ush_file_descri
 
     // print directly from this function rather than returning pointer to uShell.
     // this allows us to malloc/free rather than using static memory
-    shell_print(mcuinfo_msg);
+    shell_print(self, mcuinfo_msg);
     vPortFree(mcuinfo_msg);
     // return null since we already printed output
     return 0;
@@ -88,7 +88,7 @@ size_t version_get_data_callback(struct ush_object *self, struct ush_file_descri
 
     // print directly from this function rather than returning pointer to uShell.
     // this allows us to malloc/free rather than using static memory
-    shell_print(version_msg);
+    shell_print(self, version_msg);
     vPortFree(version_msg);
     // return null since we already printed output
     return 0;
@@ -138,7 +138,7 @@ size_t uptime_get_data_callback(struct ush_object *self, struct ush_file_descrip
     snprintf(uptime_msg, 55, "System up %d days, %d hours, %d minutes, %d seconds\r\n", num_days, num_hours, num_minutes, num_seconds);
 
     // print the uptime msg
-    shell_print(uptime_msg);
+    shell_print(self, uptime_msg);
     vPortFree(uptime_msg);
 
     // return null since we printed directly to the shell
@@ -184,8 +184,8 @@ static const struct ush_file_descriptor proc_files[] = {
 // proc directory handler
 static struct ush_node_object proc;
 
-void shell_proc_mount(void)
+void shell_proc_mount(struct ush_object *self)
 {
     // mount proc directory
-    ush_node_mount(&ush, "/proc", &proc, proc_files, sizeof(proc_files) / sizeof(proc_files[0]));
+    ush_node_mount(self, "/proc", &proc, proc_files, sizeof(proc_files) / sizeof(proc_files[0]));
 }

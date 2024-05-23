@@ -47,6 +47,6 @@ size_t hex_string_to_byte_array(char *hex_string, uint8_t *byte_array);
 *
 * @return nothing
 */
-void print_motd(void);
+void print_motd(struct ush_object *self);
 
 #endif /* CLI_UTILS_H */

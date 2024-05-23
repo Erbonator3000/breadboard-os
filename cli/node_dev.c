@@ -71,7 +71,7 @@ void led_set_data_callback(struct ush_object *self, struct ush_file_descriptor c
     } else if (strcmp(data, "1") == 0) {
         onboard_led_set(1);
     } else {
-        shell_print("set value should be <0> or <1>");
+        shell_print(self, "set value should be <0> or <1>");
     }
 }
 
@@ -121,7 +121,7 @@ static void gpio_exec_callback(struct ush_object *self, struct ush_file_descript
         }
         else {
             syntax_err = true;
-            shell_print("pin is not a configured GPIO");
+            shell_print(self, "pin is not a configured GPIO");
         }
     }
     else if (strcmp(argv[1], "write") == 0 && argc == 4) {
@@ -137,21 +137,21 @@ static void gpio_exec_callback(struct ush_object *self, struct ush_file_descript
             }
             else {
                 syntax_err = true;
-                shell_print("pin is not a configured GPIO output");
+                shell_print(self, "pin is not a configured GPIO output");
             }
         }
         else {
             syntax_err = true;
-            shell_print("value must be 0 or 1");
+            shell_print(self, "value must be 0 or 1");
         }
     }
     else {
         syntax_err = true;
-        shell_print("command syntax error, see 'help <gpio>'");
+        shell_print(self, "command syntax error, see 'help <gpio>'");
     }
 
     if (!syntax_err) {
-        shell_print(gpio_msg);
+        shell_print(self, gpio_msg);
     }
     vPortFree(gpio_msg);
 }
@@ -195,7 +195,7 @@ size_t gpio_get_data_callback(struct ush_object *self, struct ush_file_descripto
     
     // print directly from this function rather than returning pointer to uShell.
     // this allows us to malloc/free rather than using static memory
-    shell_print(gpio_states_msg);
+    shell_print(self, gpio_states_msg);
     vPortFree(gpio_states_msg);
     // return null since we already printed output
     return 0;
@@ -238,11 +238,11 @@ static void i2c0_exec_callback(struct ush_object *self, struct ush_file_descript
                     sprintf(rx_msg + strlen(rx_msg_prefix) + (rx_byte * 3), "%02x ", rxdata[rx_byte]);
                 }
 
-                shell_print(rx_msg);
+                shell_print(self, rx_msg);
                 vPortFree(rx_msg);
             }
             else {
-                shell_print("No response");
+                shell_print(self, "No response");
             }
         }
 
@@ -259,11 +259,11 @@ static void i2c0_exec_callback(struct ush_object *self, struct ush_file_descript
                 if(bytes_written > 0) {
                     char *tx_msg = pvPortMalloc(16);
                     sprintf(tx_msg, "Wrote %d bytes", bytes_written);
-                    shell_print(tx_msg);
+                    shell_print(self, tx_msg);
                     vPortFree(tx_msg);
                 }
                 else {
-                    shell_print("Error writing to bus");
+                    shell_print(self, "Error writing to bus");
                 }
             }
             else {syntax_err = true;}
@@ -272,7 +272,7 @@ static void i2c0_exec_callback(struct ush_object *self, struct ush_file_descript
     else {syntax_err = true;}
 
     if (syntax_err) {
-        shell_print("command syntax error, see 'help <i2c0>'");
+        shell_print(self, "command syntax error, see 'help <i2c0>'");
     }
 }
 
@@ -335,7 +335,7 @@ size_t i2c0_get_data_callback(struct ush_object *self, struct ush_file_descripto
 
     // print directly from this function rather than returning pointer to uShell.
     // this allows us to malloc/free rather than using static memory
-    shell_print(i2c0_scan_msg);
+    shell_print(self, i2c0_scan_msg);
     vPortFree(i2c0_scan_msg);
     // return null since we already printed output
     return 0;
@@ -377,11 +377,11 @@ static void spi0_exec_callback(struct ush_object *self, struct ush_file_descript
                     sprintf(rx_msg + strlen(rx_msg_prefix) + (rx_byte * 3), "%02x ", rxdata[rx_byte]);
                 }
 
-                shell_print(rx_msg);
+                shell_print(self, rx_msg);
                 vPortFree(rx_msg);
             }
             else {
-                shell_print("No response");
+                shell_print(self, "No response");
             }
         }
 
@@ -398,11 +398,11 @@ static void spi0_exec_callback(struct ush_object *self, struct ush_file_descript
                 if(bytes_written > 0) {
                     char *tx_msg = pvPortMalloc(16);
                     sprintf(tx_msg, "Wrote %d bytes", bytes_written);
-                    shell_print(tx_msg);
+                    shell_print(self, tx_msg);
                     vPortFree(tx_msg);
                 }
                 else {
-                    shell_print("Error writing to bus");
+                    shell_print(self, "Error writing to bus");
                 }
             }
             else {syntax_err = true;}
@@ -411,7 +411,7 @@ static void spi0_exec_callback(struct ush_object *self, struct ush_file_descript
     else {syntax_err = true;}
 
     if (syntax_err) {
-        shell_print("command syntax error, see 'help <i2c0>'");
+        shell_print(self, "command syntax error, see 'help <i2c0>'");
     }
 }
 
@@ -441,7 +441,7 @@ size_t spi0_get_data_callback(struct ush_object *self, struct ush_file_descripto
     
     // print directly from this function rather than returning pointer to uShell.
     // this allows us to malloc/free rather than using static memory
-    shell_print(device_id_msg);
+    shell_print(self, device_id_msg);
     vPortFree(device_id_msg);
 
     // return null since we already printed output
@@ -493,7 +493,7 @@ size_t usb0_get_data_callback(struct ush_object *self, struct ush_file_descripto
     
     // print directly from this function rather than returning pointer to uShell.
     // this allows us to malloc/free rather than using static memory
-    shell_print(usb_rx_data);
+    shell_print(self, usb_rx_data);
     vPortFree(usb_rx_data);
     // return null since we already printed output
     return 0;
@@ -648,8 +648,8 @@ static const struct ush_file_descriptor dev_files[] = {
 // dev directory handler
 static struct ush_node_object dev;
 
-void shell_dev_mount(void)
+void shell_dev_mount(struct ush_object *self)
 {
     // mount dev directory
-    ush_node_mount(&ush, "/dev", &dev, dev_files, sizeof(dev_files) / sizeof(dev_files[0]));
+    ush_node_mount(self, "/dev", &dev, dev_files, sizeof(dev_files) / sizeof(dev_files[0]));
 }

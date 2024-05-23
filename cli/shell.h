@@ -57,30 +57,28 @@
 #define SLOW_PRINT_CHAR_DELAY_MS 1   // shell_print_slow() OS tick delay between chars
 #define SLOW_PRINT_LINE_DELAY_MS 5  // shell_print_slow() OS tick delay between lines
 
-// global microshell instance handler
-extern struct ush_object ush;
-
 /**
 * @brief Initialize the CLI shell.
 *
 * Initializes the microshell instance and mounts all directory and file nodes.
 *
-* @param none
+* @param self microshell instance
+* @param ush_desc microshell descriptor
 *
 * @return nothing
 */
-void shell_init(void);
+void shell_init(struct ush_object *self, const struct ush_descriptor *ush_desc);
 
 /**
 * @brief Service routine for the CLI shell.
 *
 * Runs in a loop to service all microshell functions.
 *
-* @param none
+* @param self microshell instance
 *
 * @return nothing
 */
-void shell_service(void);
+void shell_service(struct ush_object *self);
 
 /**
 * @brief Print string output in the shell.
@@ -89,11 +87,12 @@ void shell_service(void);
 * Anything outside the CLI task should use the print queue (cli_print_raw() or cli_print_timestamped()).
 * Note that this function blocks until printing is complete.
 *
+* @param self microshell instance
 * @param buf pointer to the string to print
 *
 * @return nothing
 */
-void shell_print(char *buf);
+void shell_print(struct ush_object *self, char *buf);
 
 /**
 * @brief Print string output in the shell, slowly.
@@ -103,11 +102,12 @@ void shell_print(char *buf);
 * value. Note that this is only intended for large multi-line prints like MOTD,
 * which are stored in flash (const char*)
 *
+* @param self microshell instance
 * @param buf pointer to the string to print
 *
 * @return nothing
 */
-void shell_print_slow(const char *buf);
+void shell_print_slow(struct ush_object *self, const char *buf);
 
 /**
 * @brief Check if the shell is currently printing.
@@ -115,11 +115,11 @@ void shell_print_slow(const char *buf);
 * Wrap this function in while() to wait until the shell is done printing all
 * characters of a string before moving on. This is implemented inside shell_print().
 *
-* @param none
+* @param self microshell instance
 *
 * @return true if shell is still printing the current string, false when complete
 */
-bool shell_is_printing(void);
+bool shell_is_printing(struct ush_object *self);
 
 /**
 * @brief Generate a timestamp that can be used in shell prints.
@@ -139,6 +139,7 @@ char * timestamp(void);
 * Hardware-abstracted, non-blocking read interface for microshell to receive
 * input characters.
 *
+* @param self microshell instance
 * @param ush_io_interface_read_char Params given by typedef ush_io_interface_read_char. see ush_types.h
 *
 * @return See ush_io_interface_read_char in ush_types.h
@@ -151,6 +152,7 @@ static int ush_read(struct ush_object *self, char *ch);
 * Hardware-abstracted, non-blocking write interface for microshell to send
 * output characters.
 *
+* @param self microshell instance
 * @param ush_io_interface_write_char Params given by typedef ush_io_interface_write_char. see ush_types.h
 *
 * @return See ush_io_interface_read_write in ush_types.h

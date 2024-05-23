@@ -50,10 +50,10 @@ size_t hex_string_to_byte_array(char *hex_string, uint8_t *byte_array) {
     return byte_index;
 }
 
-void print_motd(void) {
+void print_motd(struct ush_object *self) {
     // global Message of the Day stored in motd.h. Declared here and defined in the header (violates best practice, sorry y'all)
     extern const char *motd_ascii;
     
     // print directly from MOTD message stored in flash
-    shell_print_slow(motd_ascii);
+    shell_print_slow(self, motd_ascii);
 }

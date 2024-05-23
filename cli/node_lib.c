@@ -130,8 +130,8 @@ static const struct ush_file_descriptor lib_files[] = {
 // lib directory handler
 static struct ush_node_object lib;
 
-void shell_lib_mount(void)
+void shell_lib_mount(struct ush_object *self)
 {
     // mount dev directory
-    ush_node_mount(&ush, "/lib", &lib, lib_files, sizeof(lib_files) / sizeof(lib_files[0]));
+    ush_node_mount(self, "/lib", &lib, lib_files, sizeof(lib_files) / sizeof(lib_files[0]));
 }

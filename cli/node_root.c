@@ -51,8 +51,8 @@ static const struct ush_file_descriptor root_files[] = {
 // root directory handler
 static struct ush_node_object root;
 
-void shell_root_mount(void)
+void shell_root_mount(struct ush_object *self)
 {
     // mount root directory
-    ush_node_mount(&ush, "/", &root, root_files, sizeof(root_files) / sizeof(root_files[0]));
+    ush_node_mount(self, "/", &root, root_files, sizeof(root_files) / sizeof(root_files[0]));
 }

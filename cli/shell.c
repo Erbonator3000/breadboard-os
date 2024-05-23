@@ -25,109 +25,51 @@
 #include "queue.h"
 #include "rtos_utils.h"
 
-
-// microshell character read interface
-static int ush_read(struct ush_object *self, char *ch)
-{
-    char inchar = NOCHAR;
-    if (CLI_USE_USB) {
-        inchar = cli_usb_getc();  // CLI over USB get single char
-    }
-    else {
-        inchar = cli_uart_getc(); // CLI over UART get single char
-    }
-    if(inchar != NOCHAR) {
-        *ch = inchar;
-        return 1;
-    }
-    return 0;
-}
-
-// microshell character write interface
-static int ush_write(struct ush_object *self, char ch)
-{
-    if (CLI_USE_USB) {
-        return cli_usb_putc(ch);  // CLI over USB put single char
-    }
-    else {
-        return cli_uart_putc(ch); // CLI over UART put single char
-    }
-}
-
-// I/O interface descriptor
-static const struct ush_io_interface ush_iface = {
-    .read = ush_read,
-    .write = ush_write,
-};
-
-static char ush_in_buf[BUF_IN_SIZE];
-static char ush_out_buf[BUF_OUT_SIZE];
-
-// global microshell instance handler (extern declared in shell.h)
-struct ush_object ush;
-
-// microshell custom prompt formatting structure - defined in shell.h
-static const struct ush_prompt_format ush_prompt = {
-    .prompt_prefix = SHELL_PROMPT_PREFIX,
-    .prompt_space = SHELL_PROMPT_SPACE,
-    .prompt_suffix = SHELL_PROMPT_SUFFIX
-};
-
-// microshell descriptor
-static const struct ush_descriptor ush_desc = {
-    .io = &ush_iface,                           // I/O interface pointer
-    .input_buffer = ush_in_buf,                 // working input buffer
-    .input_buffer_size = sizeof(ush_in_buf),    // working input buffer size
-    .output_buffer = ush_out_buf,               // working output buffer
-    .output_buffer_size = sizeof(ush_out_buf),  // working output buffer size
-    .path_max_length = PATH_MAX_SIZE,           // path maximum length (stack)
-    .hostname = xstr(HOST_NAME),                // hostname (in prompt) - defined in hardware_config.h
-    .prompt_format = &ush_prompt                // custom prompt formatting
-};
-
 // declare the extern functions to build the global directory structure - defined in individual source files
-extern void shell_commands_add(void);
-extern void shell_root_mount(void);
-extern void shell_dev_mount(void);
-extern void shell_bin_mount(void);
-extern void shell_proc_mount(void);
-extern void shell_etc_mount(void);
-extern void shell_lib_mount(void);
+extern void shell_commands_add(struct ush_object *self);
+extern void shell_root_mount(struct ush_object *self);
+extern void shell_dev_mount(struct ush_object *self);
+extern void shell_bin_mount(struct ush_object *self);
+extern void shell_proc_mount(struct ush_object *self);
+extern void shell_etc_mount(struct ush_object *self);
+extern void shell_lib_mount(struct ush_object *self);
+extern void shell_mnt_mount(struct ush_object *self);
 
-void shell_init(void)
+void shell_init(struct ush_object *self, const struct ush_descriptor *ush_desc)
 {
     // initialize microshell instance
-    ush_init(&ush, &ush_desc);
+    ush_init(self, ush_desc);
 
     // add commands
-    shell_commands_add();
+    shell_commands_add(self);
 
     // mount nodes (root must be first) - order printed with 'ls' follows reverse
     // of this mount order - if nodes are mounted on the fly later, they will
     // be on the top
-    shell_root_mount();
-    shell_lib_mount();
-    shell_dev_mount();
-    shell_proc_mount();
-    shell_bin_mount();
-    shell_etc_mount();
+    shell_root_mount(self);
+    shell_lib_mount(self);
+    shell_dev_mount(self);
+    shell_proc_mount(self);
+    shell_bin_mount(self);
+    shell_etc_mount(self);
+    shell_mnt_mount(self);
     // note that /mnt is currently mounted by storagemanager service
 }
 
-void shell_service(void)
+void shell_service(struct ush_object *self)
 {
-    ush_service(&ush);
+    ush_service(self);
 }
 
-void shell_print(char *buf)
+void shell_print(struct ush_object *self, char *buf)
 {
     // print buffer using microshell interface
-    ush_print(&ush, buf);
+    ush_print(self, buf);
     // wait until printing is finished to exit function (blocking)
-    while(shell_is_printing()) {}
+    while(shell_is_printing(self)) {}
 }
 
-void shell_print_slow(const char *buf) {
+void shell_print_slow(struct ush_object *self, const char *buf) {
     uint16_t string_index = 0;
     char char_buf[2];
     bool end_of_string = false;
@@ -148,17 +90,17 @@ void shell_print_slow(const char *buf) {
             task_delay_ms(SLOW_PRINT_CHAR_DELAY_MS);
         }
         if (!end_of_string) {
-            ush_print(&ush, char_buf);
-            while(shell_is_printing()) {}
+            ush_print(self, char_buf);
+            while(shell_is_printing(self)) {}
         }
     }
 }
 
-bool shell_is_printing(void)
+bool shell_is_printing(struct ush_object *self)
 {
     // check if microshell is currently in writing state
-    if (ush.state == USH_STATE_WRITE_CHAR) {
-        ush_service(&ush); // keep servicing the shell if it is still writing chars
+    if (self->state == USH_STATE_WRITE_CHAR) {
+        ush_service(self); // keep servicing the shell if it is still writing chars
         return true;
     } else {
         return false;

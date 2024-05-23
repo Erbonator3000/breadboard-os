@@ -30,7 +30,7 @@ static void clear_exec_callback(struct ush_object *self, struct ush_file_descrip
 {
     static char clear_msg[] =   "" USH_SHELL_CLEAR_SCREEN
                                 USH_SHELL_HOME;
-    shell_print(clear_msg);
+    shell_print(self, clear_msg);
 }
 
 // cmd files descriptor
@@ -46,8 +46,8 @@ static const struct ush_file_descriptor cmd_files[] = {
 // cmd commands handler
 static struct ush_node_object cmd;
 
-void shell_commands_add(void)
+void shell_commands_add(struct ush_object *self)
 {
     // add custom commands
-    ush_commands_add(&ush, &cmd, cmd_files, sizeof(cmd_files) / sizeof(cmd_files[0]));
+    ush_commands_add(self, &cmd, cmd_files, sizeof(cmd_files) / sizeof(cmd_files[0]));
 }

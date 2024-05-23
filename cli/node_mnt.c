@@ -43,7 +43,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
 
     // make sure storagemanager is actually running
     if (xTaskGetHandle(xstr(SERVICE_NAME_STORMAN)) == NULL) {
-        shell_print("error, " xstr(SERVICE_NAME_STORMAN) " service is not running");
+        shell_print(self, "error, " xstr(SERVICE_NAME_STORMAN) " service is not running");
     }
     else if (argc > 1) {
         if (strcmp(argv[1], "lsdir") == 0 && argc == 3) {
@@ -52,7 +52,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
             storman_request(&smi);
             // wait for storagemanager to provide semaphore indicating data is ready
             if (xSemaphoreTake(smi_glob_sem, DELAY_STORMAN * 2) == pdTRUE) {
-                shell_print(smi_glob.sm_item_data);
+                shell_print(self, smi_glob.sm_item_data);
             }
         }
         else if (strcmp(argv[1], "mkdir") == 0 && argc == 3) {
@@ -81,7 +81,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
             storman_request(&smi);
             // wait for storagemanager to provide semaphore indicating data is ready
             if (xSemaphoreTake(smi_glob_sem, DELAY_STORMAN * 2) == pdTRUE) {
-                shell_print(smi_glob.sm_item_data);
+                shell_print(self, smi_glob.sm_item_data);
             }
         }
         else if (strcmp(argv[1], "readfile") == 0 && argc == 5) {
@@ -92,7 +92,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
             storman_request(&smi);
             // wait for storagemanager to provide semaphore indicating data is ready
             if (xSemaphoreTake(smi_glob_sem, DELAY_STORMAN * 2) == pdTRUE) {
-                shell_print(smi_glob.sm_item_data);
+                shell_print(self, smi_glob.sm_item_data);
             }
         }
         else if (strcmp(argv[1], "writefile") == 0 && argc == 4) {
@@ -113,7 +113,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
             storman_request(&smi);
             // wait for storagemanager to provide semaphore indicating data is ready
             if (xSemaphoreTake(smi_glob_sem, DELAY_STORMAN * 2) == pdTRUE) {
-                shell_print(smi_glob.sm_item_data);
+                shell_print(self, smi_glob.sm_item_data);
             }
         }
         else if (strcmp(argv[1], "fsstat") == 0 && argc == 2) {
@@ -121,7 +121,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
             storman_request(&smi);
             // wait for storagemanager to provide semaphore indicating data is ready
             if (xSemaphoreTake(smi_glob_sem, DELAY_STORMAN * 2) == pdTRUE) {
-                shell_print(smi_glob.sm_item_data);
+                shell_print(self, smi_glob.sm_item_data);
             }
         }
         else if (strcmp(argv[1], "format") == 0 && argc == 2) {
@@ -129,7 +129,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
             storman_request(&smi);
             // wait for storagemanager to provide semaphore indicating data is ready
             if (xSemaphoreTake(smi_glob_sem, DELAY_STORMAN * 2) == pdTRUE) {
-                shell_print(smi_glob.sm_item_data);
+                shell_print(self, smi_glob.sm_item_data);
             }
         }
         else {syntax_err = true;}
@@ -137,7 +137,7 @@ static void flash0_exec_callback(struct ush_object *self, struct ush_file_descri
     else {syntax_err = true;}
 
     if (syntax_err) {
-        shell_print("command syntax error, see 'help <flash0>'");
+        shell_print(self, "command syntax error, see 'help <flash0>'");
     }
 }
 
@@ -161,8 +161,8 @@ static const struct ush_file_descriptor mnt_files[] = {
 // mnt directory handler
 static struct ush_node_object mnt;
 
-void shell_mnt_mount(void)
+void shell_mnt_mount(struct ush_object *self)
 {
     // mount the /mnt directory
-    ush_node_mount(&ush, "/mnt", &mnt, mnt_files, sizeof(mnt_files) / sizeof(mnt_files[0]));
+    ush_node_mount(self, "/mnt", &mnt, mnt_files, sizeof(mnt_files) / sizeof(mnt_files[0]));
 }

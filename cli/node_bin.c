@@ -50,7 +50,7 @@ static void ps_exec_callback(struct ush_object *self, struct ush_file_descriptor
 
     // call FreeRTOS vTaskList API and print to CLI
     vTaskListTasks(ps_msg + header_len, tasks_maxlen); // note this is a blocking, processor intensive function
-    shell_print(ps_msg);
+    shell_print(self, ps_msg);
     vPortFree(ps_msg);
 }
 
@@ -78,7 +78,7 @@ static void top_exec_callback(struct ush_object *self, struct ush_file_descripto
 
     // call FreeRTOS vTaskGetRunTimeStats API and print to CLI
     vTaskGetRunTimeStatistics(top_msg + header_len, tasks_maxlen);
-    shell_print(top_msg);
+    shell_print(self, top_msg);
     vPortFree(top_msg);
 }
 
@@ -126,7 +126,7 @@ static void free_exec_callback(struct ush_object *self, struct ush_file_descript
             heap_stats->xNumberOfSuccessfulFrees
     );
     
-    shell_print(heap_stats_msg);
+    shell_print(self, heap_stats_msg);
     vPortFree(heap_stats);
     vPortFree(heap_stats_msg);
 }
@@ -166,7 +166,7 @@ static void df_exec_callback(struct ush_object *self, struct ush_file_descriptor
             flash_usage.flash_free_size   / 1024
     );
 
-    shell_print(flash_usage_msg);
+    shell_print(self, flash_usage_msg);
     vPortFree(flash_usage_msg);
 }
 
@@ -194,11 +194,11 @@ static void kill_exec_callback(struct ush_object *self, struct ush_file_descript
         }
         else {
             sprintf(err_msg, "%s is not a currently running task", argv[1]);
-            shell_print(err_msg);
+            shell_print(self, err_msg);
         }
     }
     else {
-        shell_print("command requires exactly one argument, see 'help <kill>'");
+        shell_print(self, "command requires exactly one argument, see 'help <kill>'");
     }
 }
 
@@ -223,7 +223,7 @@ static void service_exec_callback(struct ush_object *self, struct ush_file_descr
         if (strcmp(argv[1], "start") == 0) { // START a service (task)
             if (tmi.task != NULL) {
                 sprintf(err_msg, "%s is already running", argv[2]);
-                shell_print(err_msg);
+                shell_print(self, err_msg);
             }
             else {
                 // Iterate through service_descriptors array to find the matching service index
@@ -235,7 +235,7 @@ static void service_exec_callback(struct ush_object *self, struct ush_file_descr
                     }
                     if (i == (service_descriptors_length - 1)) {
                         sprintf(err_msg, "%s is not an available service, try 'service list'", argv[2]);
-                        shell_print(err_msg);
+                        shell_print(self, err_msg);
                         break;
                     }
                 }
@@ -244,29 +244,29 @@ static void service_exec_callback(struct ush_object *self, struct ush_file_descr
         else if (strcmp(argv[1], "suspend") == 0) { // SUSPEND a running service (task)
             if (tmi.task == NULL) {
                 sprintf(err_msg, "%s is not a running service, try '/bin/ps'", argv[2]);
-                shell_print(err_msg);
+                shell_print(self, err_msg);
             }
             else {
                 tmi.action = SUSPEND;
                 taskman_request(&tmi);
                 sprintf(service_msg, "%s service suspended", argv[2]);
-                shell_print(service_msg);
+                shell_print(self, service_msg);
             }
         }
         else if (strcmp(argv[1], "resume") == 0 && tmi.task != NULL) { // RESUME a suspended service (task)
             if (tmi.task == NULL) {
                 sprintf(err_msg, "%s is not a running service, try '/bin/ps'", argv[2]);
-                shell_print(err_msg);
+                shell_print(self, err_msg);
             }
             else {
                 tmi.action = RESUME;
                 taskman_request(&tmi);
                 sprintf(service_msg, "%s service resumed", argv[2]);
-                shell_print(service_msg);
+                shell_print(self, service_msg);
             }
         }
         else {
-            shell_print("command syntax error, see 'help <service>'");
+            shell_print(self, "command syntax error, see 'help <service>'");
         }
     }
     else if (argc == 2 && strcmp(argv[1], "list") == 0) { // LIST available services and their current state
@@ -317,11 +317,11 @@ static void service_exec_callback(struct ush_object *self, struct ush_file_descr
             sprintf(service_list_msg + strlen(service_list_msg), "\t\t%s\r\n", service_state);
         }
 
-        shell_print(service_list_msg);
+        shell_print(self, service_list_msg);
         vPortFree(service_list_msg);
     }
     else {
-        shell_print("command syntax error, see 'help <service>'");
+        shell_print(self, "command syntax error, see 'help <service>'");
     }
 
     // free heap used for the string buffers
@@ -341,7 +341,7 @@ static void service_exec_callback(struct ush_object *self, struct ush_file_descr
 static void reboot_exec_callback(struct ush_object *self, struct ush_file_descriptor const *file, int argc, char *argv[])
 {
     if (argc == 1) { // if there are no arguments, perform a normal watchdog reboot
-        shell_print("rebooting system...");
+        shell_print(self, "rebooting system...");
         // stop the watchdog service so we can force a watchdog reboot
         struct taskman_item_t tmi; // create a taskmanager action item
         tmi.task = xTaskGetHandle("watchdog");
@@ -356,12 +356,12 @@ static void reboot_exec_callback(struct ush_object *self, struct ush_file_descri
         force_watchdog_reboot();
     }
     else if (argc == 2 && strcmp(argv[1], "bootloader") == 0) { // reboot to bootloader
-        shell_print("rebooting to bootloader...");
+        shell_print(self, "rebooting to bootloader...");
         wait_here_us(1E6); // wait for a second so user can see output
         reset_to_bootloader();
     }
     else {
-        shell_print("command syntax error, see 'help <reboot>'");
+        shell_print(self, "command syntax error, see 'help <reboot>'");
     }
 }
 
@@ -429,8 +429,8 @@ static const struct ush_file_descriptor bin_files[] = {
 // bin directory handler
 static struct ush_node_object bin;
 
-void shell_bin_mount(void)
+void shell_bin_mount(struct ush_object *self)
 {
     // mount bin directory
-    ush_node_mount(&ush, "/bin", &bin, bin_files, sizeof(bin_files) / sizeof(bin_files[0]));
+    ush_node_mount(self, "/bin", &bin, bin_files, sizeof(bin_files) / sizeof(bin_files[0]));
 }

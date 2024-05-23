@@ -36,7 +36,7 @@ size_t motd_get_data_callback(struct ush_object *self, struct ush_file_descripto
     char *motd_msg = pvPortMalloc(strlen(motd_ascii));
     strcpy(motd_msg, motd_ascii);
     // print to cli
-    shell_print(motd_msg);
+    shell_print(self, motd_msg);
     vPortFree(motd_msg);
 
     // return null since we already printed output
@@ -58,8 +58,8 @@ static const struct ush_file_descriptor etc_files[] = {
 // etc directory handler
 static struct ush_node_object etc;
 
-void shell_etc_mount(void)
+void shell_etc_mount(struct ush_object *self)
 {
     // mount the /mnt directory
-    ush_node_mount(&ush, "/etc", &etc, etc_files, sizeof(etc_files) / sizeof(etc_files[0]));
+    ush_node_mount(self, "/etc", &etc, etc_files, sizeof(etc_files) / sizeof(etc_files[0]));
 }
