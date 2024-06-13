@@ -89,11 +89,17 @@ static const struct ush_descriptor ush_desc = {
 
 static void prvCliTask(void *pvParameters); // microshell cli task
 TaskHandle_t xShellTask;
+QueueHandle_t print_queue;
 
 // main service function, creates FreeRTOS task from prvCliTask
 BaseType_t cli_service(void)
 {
     BaseType_t xReturn;
+    print_queue = xQueueCreate(PRINT_QUEUE_DEPTH, PRINT_QUEUE_ITEM_SIZE);
+    if (print_queue == NULL) {
+      return pdFAIL;
+    }
+    print_queue_add(&print_queue);
 
     shell_init(&ush, &ush_desc); // init microshell cli
 

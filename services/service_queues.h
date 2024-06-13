@@ -26,12 +26,6 @@
 #include "queue.h"
 #include "lfs.h"
 
-
-/**********************************************************
- * CLI printing queue -
- * allows tasks other than CLI to print to the CLI UART/USB
-***********************************************************/
-extern QueueHandle_t print_queue;
 // note: if any characters are entered after the prompt, the CLI will not pull
 // from the print queue... so the queue depth represents how many output strings
 // can be buffered in the queue until current user input is completed
@@ -102,6 +96,17 @@ extern QueueHandle_t usb0_tx_queue;
 /************************
  * Queue helper functions
 *************************/
+
+/**
+* @brief Add queue to the print queue list
+*
+* Adds given queue to the list to receive all messages printed to CLI
+*
+* @param q Queue handle to be added
+*
+* @return 1 upon success, 0 upon double add, -1 upon failure (to allocate memory)
+*/
+int print_queue_add(QueueHandle_t *q);
 
 /**
 * @brief Initialize all queues.

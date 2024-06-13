@@ -22,24 +22,49 @@
 #include "queue.h"
 
 // global declarations in services.h
-QueueHandle_t print_queue;
 QueueHandle_t taskman_queue;
 QueueHandle_t storman_queue;
 QueueHandle_t usb0_rx_queue;
 QueueHandle_t usb0_tx_queue;
+struct print_queue_list {
+    QueueHandle_t *queue;
+    struct print_queue_list *next;
+};
+
+struct print_queue_list *queueList = NULL;
+
+int print_queue_add(QueueHandle_t *q) {
+  struct print_queue_list **next = &queueList;
+  while (*next != NULL) {
+    if ((*next)->queue == q) { // No double adding
+    cli_uart_puts("Double\r\n");
+      return 0;
+    }
+    next = &((*next)->next);
+  }
+  struct print_queue_list *newEntry = pvPortMalloc(sizeof(struct print_queue_list));
+  if (newEntry == NULL) {
+    cli_uart_puts("fail\r\n");
+    return -1;
+  }
+  newEntry->queue = q;
+  newEntry->next = NULL;
+  (*next) = newEntry;
+  cli_uart_puts("Addded\r\n");
+  return 1;
+}
+
 
 // create task queues
 bool init_queues(void) {
     // initialize all queues
-    print_queue = xQueueCreate(PRINT_QUEUE_DEPTH, PRINT_QUEUE_ITEM_SIZE);
     taskman_queue = xQueueCreate(TASKMAN_QUEUE_DEPTH, TASKMAN_QUEUE_ITEM_SIZE);
     storman_queue = xQueueCreate(STORMAN_QUEUE_DEPTH, STORMAN_QUEUE_ITEM_SIZE);
     usb0_rx_queue = xQueueCreate(USB0_RX_QUEUE_DEPTH, USB0_RX_QUEUE_ITEM_SIZE);
     usb0_tx_queue = xQueueCreate(USB0_TX_QUEUE_DEPTH, USB0_TX_QUEUE_ITEM_SIZE);
 
     // make sure they were all created successfully
-    if (print_queue   != NULL &&
-        taskman_queue != NULL &&
+    if (taskman_queue != NULL &&
         storman_queue != NULL &&
         usb0_rx_queue != NULL &&
         usb0_tx_queue != NULL) {
@@ -55,10 +80,12 @@ bool init_queues(void) {
 ********************************************/
 
 bool cli_print_raw(char *string) {
-    if (xQueueSend(print_queue, string, 10) == pdTRUE) { // add string to print queue, waiting 10 os ticks max
-        return true;
-    }
-    else return false;
+  struct print_queue_list *next = queueList;
+  while (next != NULL) {
+      xQueueSend(*(next->queue), string, 10);
+      next = next->next;
+  }
+  return true;
 }
 
 bool cli_print_timestamped(char *string) {
@@ -66,12 +93,13 @@ bool cli_print_timestamped(char *string) {
     char *timestamped_string = pvPortMalloc(TIMESTAMP_LEN + strlen(string));
     sprintf(timestamped_string, timestamp());
     sprintf(timestamped_string + strlen(timestamped_string), string);
-    if (xQueueSend(print_queue, timestamped_string, 10) == pdTRUE) { // add string to print queue, waiting 10 os ticks max
-        queue_post_result = true;
+    struct print_queue_list *next = queueList;
+    while (next != NULL) {
+        xQueueSend(*(next->queue), timestamped_string, 10);
+        next = next->next;
     }
-    else queue_post_result = false;
     vPortFree(timestamped_string);
-    return queue_post_result;
+    return true;
 }
 
 bool taskman_request(struct taskman_item_t *tmi) {

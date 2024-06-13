@@ -71,6 +71,7 @@
 #define SERVICE_NAME_STORMAN    storagemanager
 #define SERVICE_NAME_WATCHDOG   watchdog
 #define SERVICE_NAME_HEARTBEAT  heartbeat
+#define SERVICE_NAME_TELNET     telnet
 
 // freertos task priorities for the services.
 // as long as configUSE_TIME_SLICING is set, equal priority tasks will share time.
@@ -80,6 +81,7 @@
 #define PRIORITY_STORMAN   3
 #define PRIORITY_WATCHDOG  1
 #define PRIORITY_HEARTBEAT 1
+#define PRIORITY_TELNET    1
 
 // number of sequential time slices to run each service before beginning the
 // delay interval set below. If a service should run most of the time, set REPEAT
@@ -90,6 +92,7 @@
 #define REPEAT_STORMAN      1
 #define REPEAT_WATCHDOG     1
 #define REPEAT_HEARTBEAT    1
+#define REPEAT_TELNET       1
 
 // OS ticks to block after each execution of a service (sets max execution interval).
 // higher priority services should include some delay time to allow lower priority
@@ -103,6 +106,7 @@
 #define DELAY_STORMAN      100
 #define DELAY_WATCHDOG     100
 #define DELAY_HEARTBEAT    5000  // Example heartbeat service "beats" every 5 seconds when started
+#define DELAY_TELNET       1     // TELNET CLI delay could be increased at the expense of character I/O responsiveness
 
 // FreeRTOS stack sizes for the services - "stack" in this sense is dedicated heap memory for a task.
 // local variables within a service/task use this stack space.
@@ -115,6 +119,7 @@
 #define STACK_STORMAN   1024
 #define STACK_WATCHDOG  configMINIMAL_STACK_SIZE // 256 by default
 #define STACK_HEARTBEAT configMINIMAL_STACK_SIZE
+#define STACK_TELNET    1024
 
 
 /************************
@@ -209,6 +214,18 @@ BaseType_t watchdog_service(void);
 * @return 32-bit integer corresponding to FreeRTOS return status defined in projdefs.h
 */
 BaseType_t heartbeat_service(void);
+
+/**
+* @brief Start the telnet service.
+*
+* Telnet service provides remote CLI over telnet connection.
+* Essentially does the same things as CLI service, but over remote connection.
+*
+* @param none
+*
+* @return 32-bit integer corresponding to FreeRTOS return status defined in projdefs.h
+*/
+BaseType_t telnet_service(void);
 
 
 /************************

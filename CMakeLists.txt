@@ -29,6 +29,9 @@ add_subdirectory(${PROJECT_SOURCE_DIR}/littlefs littlefs)
 # add git version library subdirectory (submodule)
 add_subdirectory(${PROJECT_SOURCE_DIR}/git_version cmake_git_version_tracking)
 
+# Include the Wiznet ioLibrary driver
+include(ioLibrary_Driver_import.cmake)
+
 # create the main executable
 add_executable(${PROJ_NAME}
     main.c
@@ -45,6 +48,9 @@ target_link_libraries(${PROJ_NAME} PUBLIC
     hardware_adc
     cmsis_core
     tinyusb_device
+    ETHERNET_FILES
+    DHCP_FILES
+    IOLIBRARY_FILES
     ${hardware_libs}
 )
 target_include_directories(${PROJ_NAME} PUBLIC

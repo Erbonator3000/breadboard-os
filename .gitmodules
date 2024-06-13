@@ -7,3 +7,6 @@
 [submodule "cmake-git-version-tracking"]
 	path = git_version
 	url = https://github.com/andrew-hardin/cmake-git-version-tracking.git
+[submodule "ioLibrary_Driver"]
+	path = ioLibrary_Driver
+	url = https://github.com/Wiznet/ioLibrary_Driver.git
