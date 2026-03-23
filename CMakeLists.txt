@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.18)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
+
+set(PICO_SDK_PATH ${CMAKE_SOURCE_DIR}/pico-sdk)
 # Project/hardware-specific setup - set platform in project.cmake
 include(project.cmake)
 set(hardware_dir ${CMAKE_CURRENT_SOURCE_DIR}/hardware/${PLATFORM})
